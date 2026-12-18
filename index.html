@@ -61,7 +61,8 @@
       "OpenCV",
       "Telegram"
     ],
-    "repo": "AI-Theft-Detection"
+    "repo": "AI-Theft-Detection",
+    "demo": "https://sanjai944.github.io/demos/vision/"
   },
   {
     "title": "Air Quality Prediction",
@@ -77,7 +78,8 @@
       "Seaborn"
     ],
     "repo": "Air-Quality-Prediction",
-    "nb": "Air_Quality_Prediction.ipynb"
+    "nb": "Air_Quality_Prediction.ipynb",
+    "demo": "https://sanjai944.github.io/demos/air/"
   },
   {
     "title": "AI Health Monitoring System",
@@ -93,7 +95,8 @@
       "scikit-learn"
     ],
     "repo": "AI-Health-Monitoring-System",
-    "nb": "AI_Health_Monitoring_System.ipynb"
+    "nb": "AI_Health_Monitoring_System.ipynb",
+    "demo": "https://sanjai944.github.io/demos/health/"
   },
   {
     "title": "AI Customer Support Chatbot",
@@ -108,7 +111,8 @@
       "FAQ retrieval"
     ],
     "repo": "customer-support-chatbot",
-    "nb": "chatbot_project.ipynb"
+    "nb": "chatbot_project.ipynb",
+    "demo": "https://sanjai944.github.io/demos/chat/"
   },
   {
     "title": "Smart Lock System · ESP32",
@@ -137,7 +141,8 @@
       "unittest"
     ],
     "repo": "Smart-Lock-System",
-    "nb": "Smart_Lock_System.ipynb"
+    "nb": "Smart_Lock_System.ipynb",
+    "demo": "https://sanjai944.github.io/demos/lock/"
   },
   {
     "title": "AI-Based Disease Prediction",
@@ -179,11 +184,11 @@ const cards=document.querySelector('#cards'),dialog=document.querySelector('dial
 function projectLinks(p){
  if(!p.repo)return '';
  const path='SANJAI944/'+p.repo;
- const demo=p.nb?'https://colab.research.google.com/github/'+path+'/blob/main/'+p.nb:p.demo;
+ const notebook=p.nb?'https://colab.research.google.com/github/'+path+'/blob/main/'+p.nb:null;
  const link=(url,name)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+name+' <span aria-hidden="true">↗</span></a>';
- return '<div class="projectLinks">'+(demo?link(demo,p.nb?'Open in Colab':'Try calculator'):'')+link('https://github.com/'+path,'View on GitHub')+'</div>';
+ return '<div class="projectLinks">'+link(p.demo,p.repo==='AI-Calculator'?'Try calculator':'Live demo')+(notebook?link(notebook,'Open in Colab'):'')+link('https://github.com/'+path,'View on GitHub')+'</div>';
 }
-function draw(filter){cards.replaceChildren();projects.filter(p=>filter==='All'||p.group===filter).forEach(p=>{const button=document.createElement('button');button.className='card';button.innerHTML='<div class="art" style="--art:'+p.color+'">'+picture(p.art)+'<span class="plus" aria-hidden="true">+</span></div><span class="category">'+p.type+'</span><h3>'+p.title+'</h3>'+(p.repo?'<span class="availability">GitHub'+(p.nb?' · Colab':p.demo?' · Live demo':'')+'</span>':'');button.onclick=()=>{document.querySelector('#detail').innerHTML='<div class="art expanded-art" style="--art:'+p.color+'">'+picture(p.art)+'</div><span class="category">'+p.type+'</span><h2 id="detail-title" class="detail-title">'+p.title+'</h2><p>'+p.text+'</p><div class="tags">'+p.tools.map(s=>'<span>'+s+'</span>').join('')+'</div>'+projectLinks(p);dialog.showModal()};cards.append(button)})}
+function draw(filter){cards.replaceChildren();projects.filter(p=>filter==='All'||p.group===filter).forEach(p=>{const button=document.createElement('button');button.className='card';button.innerHTML='<div class="art" style="--art:'+p.color+'">'+picture(p.art)+'<span class="plus" aria-hidden="true">+</span></div><span class="category">'+p.type+'</span><h3>'+p.title+'</h3>'+(p.repo?'<span class="availability">Live demo · GitHub'+(p.nb?' · Colab':'')+'</span>':'');button.onclick=()=>{document.querySelector('#detail').innerHTML='<div class="art expanded-art" style="--art:'+p.color+'">'+picture(p.art)+'</div><span class="category">'+p.type+'</span><h2 id="detail-title" class="detail-title">'+p.title+'</h2><p>'+p.text+'</p><div class="tags">'+p.tools.map(s=>'<span>'+s+'</span>').join('')+'</div>'+projectLinks(p);dialog.showModal()};cards.append(button)})}
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 draw('All');
 const filterButtons = document.querySelectorAll('.filters button');
