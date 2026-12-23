@@ -5,7 +5,7 @@ function predict(model,values){
    branch.forEach((v,i)=>votes[i]+=v);
  }
  const best=Math.max(...votes);
- return [model.labels[votes.indexOf(best)],Math.round(best)];
+ return {votes, winners:model.labels.filter((_,i)=>votes[i]===best)};
 }
 function reply(data,text){
  const msg=' '+(text.toLowerCase().match(/[\p{L}\p{N}_]+/gu)||[]).join(' ')+' ';
@@ -21,21 +21,29 @@ function button(title,parent,fn){
 function classifier(){
  const air=kind==='air';
  const names=air?['PM2.5','PM10','NO₂','CO','O₃','SO₂','Temperature','Humidity']:['Age','Blood pressure','Glucose level','Cholesterol','BMI','Smoking (0 or 1)','Exercise (0 or 1)','Family history (0 or 1)'];
- panel.innerHTML='<div class="result" role="status"><small>Model output</small><strong id="answer"></strong><p id="votes"></p><div id="meter"></div></div><div class="row" id="samples"></div><form id="classify"><div class="grid" id="features"></div><button class="primary">Run prediction</button></form>';
+ panel.innerHTML='<div class="result" role="status"><small>Model output</small><strong id="answer"></strong><p id="votes"></p><div id="distribution"></div></div><div class="row" id="samples"></div><form id="classify"><div class="grid" id="features"></div><button class="primary">Run prediction</button></form>';
  const fields=names.map((name,i)=>{
   const label=document.createElement('label'),input=document.createElement('input');
   label.textContent=name;input.type='number';input.required=true;input.step='any';
   if(!air&&i>=5){input.min=0;input.max=1;input.step=1;}
   else if(!(air&&i===6))input.min=0;
   if(air&&i===7)input.max=100;
-  input.oninput=()=>{$('answer').textContent='Ready to predict';$('votes').textContent='Run the model to update the result.';$('meter').style.width='0';choose(-1)};
+  input.oninput=()=>{$('answer').textContent='Ready to predict';$('votes').textContent='Run the model to update the result.';$('distribution').replaceChildren();choose(-1)};
   label.append(input);$('features').append(label);return input;
  });
  const choose=i=>Array.from($('samples').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
  function run(){
-  const [label,votes]=predict(data,fields.map(f=>f.valueAsNumber));
-  $('answer').textContent=air?label:'Fictional group '+label;
-  $('votes').textContent=votes+' of 100 trees voted for this class.';$('meter').style.width=votes+'%';
+  const {votes,winners}=predict(data,fields.map(f=>f.valueAsNumber));
+  const total=data.trees.length;
+  $('answer').textContent=winners.length>1?'Tie · '+winners.join(' / '):
+    air?winners[0]:'Fictional group '+winners[0];
+  $('votes').textContent='Votes across '+total+' trees';
+  $('distribution').replaceChildren(...data.labels.map((label,i)=>{
+   const row=document.createElement('div'),bar=document.createElement('progress');
+   bar.max=total;bar.value=votes[i];bar.setAttribute('aria-label',label+' votes');
+   row.append(label,bar,String(votes[i]));
+   return row;
+  }));
  }
  $('classify').onsubmit=e=>{e.preventDefault();run()};
  data.rows.forEach((row,i)=>button((air?'Sample ':'Profile ')+(i+1),'samples',()=>{row.forEach((v,j)=>fields[j].value=v);choose(i);run()}));
@@ -49,7 +57,7 @@ function chat(){
  function send(text){
   if(!text.trim())return;line(text,true);line(reply(data,text));$('question').value='';
  }
- $('clear').onclick=()=>{$('log').replaceChildren();line('Welcome! How can I help with your order?')};
+ $('clear').onclick=()=>{$('question').value='';$('log').replaceChildren();line('Welcome! How can I help with your order?')};
  $('clear').click();
  ['Where is my order?','How do I return an item?','Do you offer a warranty?'].forEach(q=>button(q,'samples',()=>send(q)));
  $('chatForm').onsubmit=e=>{e.preventDefault();send($('question').value)};
@@ -102,7 +110,7 @@ if(kind==='vision'){
    else{
     status('Camera request','Allow camera access to start a local preview.');
     const stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
-    if(id!==session){stream.getTracks().forEach(t=>t.stop());return}
+    if(id!==session||document.hidden){stream.getTracks().forEach(t=>t.stop());if(id===session)stop();return}
     video.srcObject=stream;await video.play();image=video;
    }
    if(id!==session)return;
