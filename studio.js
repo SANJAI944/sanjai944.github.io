@@ -8,7 +8,7 @@ const viewer=document.createElement('dialog');viewer.id='viewer';viewer.setAttri
 viewer.innerHTML='<div class="studioBar"><strong>ST <span>/ PORTRAIT</span></strong><button id="exitView" aria-label="Close portrait viewer">×</button></div><div class="stageView"></div><div class="angles"><div class="frames"></div><div class="readout"><span id="angleName">01 / Front</span><label>Zoom <input id="magnify" type="range" min="1" max="1.85" step=".05" value="1"></label></div></div>';
 hero.append(viewer);
 const names=['Front','Left three-quarter','Left side','Left rear','Back','Right rear','Right side','Right three-quarter'];
-const imgs=[192,570,947,1347,192,572,961,1344].map((x,i)=>{
+const imgs=[246,603,941,1282,244,600,945,1297].map((x,i)=>{
  const b=document.createElement('button');b.setAttribute('aria-label',names[i]);b.title=names[i];
  b.style.backgroundPosition= 'calc(50% + '+(307.2-x/2.5)+'px) '+(-6-(i<4?0:512)/2.5)+'px';
  b.onclick=()=>panel.dispatchEvent(new CustomEvent('selectpose',{detail:i}));q('.frames').append(b);return b

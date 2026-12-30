@@ -66,7 +66,7 @@ html:has(#viewer[open],#board[open]){overflow:hidden}
 #viewer #power{top:5px;right:3vw}
 .angles{margin:auto;width:min(94%,520px)}
 .frames,.readout,.readout label{display:flex;gap:6px;align-items:center;justify-content:center}
-.frames button{width:46px;height:60px;min-width:0;padding:0;background:#301b1f url('turn-v6.webp') no-repeat;background-size:614.4px 409.6px;border:1px solid #653237;border-radius:6px;cursor:pointer}
+.frames button{width:46px;height:60px;min-width:0;padding:0;background:#301b1f url('turn.webp') no-repeat;background-size:614.4px 409.6px;border:1px solid #653237;border-radius:6px;cursor:pointer}
 .frames button[aria-pressed=true],.frames button:hover{border-color:#ff4538;background-color:#7d2728}
 .readout{margin:12px auto 0;justify-content:space-between;font:12px var(--mono);max-width:410px}
 .readout input{accent-color:#fc3b31;width:clamp(60px,20vw,120px)}
