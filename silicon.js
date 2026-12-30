@@ -2,7 +2,10 @@
 const cv=document.querySelector('#silicon'),c=cv.getContext('2d'),im=new Image(),person=document.createElement('canvas');
 const panel=cv.parentElement,spin=document.getElementById('spin');
 let target=0,rotation=0,pose=0,auto=false,last=0,drag=null;
-const centers=[246,603,941,1282,244,600,945,1297];
+const centers=[192,570,947,1347,192,572,961,1344];
+const front=new Image();
+front.onload=()=>update();
+front.src='front-v6.webp';
 const labels=['Front','Left three-quarter','Left side','Left rear','Back','Right rear','Right side','Right three-quarter'];
 function play(on){
  auto=on;last=performance.now();spin.textContent=on?'Ⅱ Pause':'↻ 360°';
@@ -111,19 +114,26 @@ function draw(time){
  const scale=.341+.002*Math.sin(t*1.38),height=1500*scale;
  c.save();c.translate(0,base+1);c.globalAlpha=clamp(reveal*2-.45);
  c.shadowColor='#ff392ea8';c.shadowBlur=12*S;
- const scalePose=height/485;
+ const scalePose=height/492;
+ const fullFront=pose===0 && front.complete && front.naturalWidth>0;
+ const baseline=pose<4?502:504;
+ c.imageSmoothingQuality='high';
+ function paintPose(){
+  if(fullFront) c.drawImage(front,-height/4,-height,height/2,height);
+  else c.drawImage(person,centers[pose]-120,pose<4?0:512,240,512,-120*scalePose,-baseline*scalePose,240*scalePose,512*scalePose);
+ }
  const scan=clamp((time-begin-180)/1000);
  const portion=still.matches?1:clamp(scan*1.45);
  c.save();
  c.beginPath();c.rect(-135,-height*portion-20,270,height*portion+45);c.clip();
 
- c.drawImage(person,centers[pose]-120,pose<4?0:512,240,512,-120*scalePose,-501*scalePose,240*scalePose,512*scalePose);
+ paintPose();
  c.restore();
  if(pose===0 && !still.matches){
   const blink=Math.max(0,1-Math.abs((t%5.3)-3.2)/.085);
   if(blink>0){
    c.save();c.shadowBlur=0;c.globalAlpha=blink;
-   for(const eye of [-11,10]){
+   for(const eye of [-13,10]){
     c.fillStyle='#ab6c4e';c.beginPath();c.ellipse(eye*scalePose,-445*scalePose,5*scalePose,2.3*scalePose,0,0,2*pi);c.fill();
     line([[(eye-4)*scalePose,-445*scalePose],[eye*scalePose,-444*scalePose],[(eye+4)*scalePose,-445*scalePose]],'#3a201b',1.3)
    }c.restore()
@@ -131,7 +141,7 @@ function draw(time){
  }
  if(portion<1){const y=-height*portion;glow(0,y,122,19,'#ff4431');line([[-106,y],[106,y]],'#ffcbba',1.5)}
  c.save();c.shadowBlur=0;c.scale(1,-.24);c.globalAlpha=.15*reveal;
- c.drawImage(person,centers[pose]-120,(pose<4?0:512)+370,240,132,-120*scalePose,-131*scalePose,240*scalePose,132*scalePose);
+ c.beginPath();c.rect(-135,-132*scalePose,270,135*scalePose);c.clip();paintPose();
  c.restore();c.restore();c.restore();
 }
 function run(now){frame=0;if(!active)return;draw(now);if(!still.matches||auto)frame=requestAnimationFrame(run)}
@@ -147,5 +157,5 @@ im.onload=()=>{
  new IntersectionObserver(([entry])=>{active=entry.isIntersecting;if(active)update()}).observe(cv);
  preference.addEventListener('change',update)
 };
-im.src='turn.webp';
+im.src='turn-v6.webp';
 })();
