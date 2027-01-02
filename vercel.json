@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/AI-Calculator/",
+      "destination": "https://sanjai944.github.io/AI-Calculator/index.html"
+    },
+    {
+      "source": "/AI-Calculator/:path*",
+      "destination": "https://sanjai944.github.io/AI-Calculator/:path*"
+    }
+  ]
+}
